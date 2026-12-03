@@ -388,6 +388,30 @@ body{
   color:#c87500;
 }
 
+.offer-discount{
+  display:inline-block;
+  margin-top:8px;
+  padding:5px 8px;
+  background:#eaf7ef;
+  color:#18713b;
+  border:1px solid #ccebd6;
+  border-radius:3px;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.3px;
+}
+
+.cat-offer-discount{
+  display:inline-block;
+  margin-left:5px;
+  padding:3px 5px;
+  background:#eaf7ef;
+  color:#18713b;
+  border-radius:3px;
+  font-size:9px;
+  font-weight:800;
+}
+
 .no-offer{
   padding:25px;
   color:#8994a1;
@@ -656,6 +680,11 @@ body{
 
   .offer-price{
     font-size:21px;
+  }
+
+  .offer-discount{
+    font-size:10px;
+    padding:5px 6px;
   }
 
   .table-head{
@@ -950,10 +979,34 @@ function rupee(val){
    BUILD OFFERS
    ===================================================== */
 
+function getDiscountPercent(dp, offerRate){
+
+  const dealerPrice = Number(
+    String(dp ?? "").replace(/[^0-9.-]/g, "")
+  );
+
+  const offerPrice = Number(
+    String(offerRate ?? "").replace(/[^0-9.-]/g, "")
+  );
+
+  if(
+    !Number.isFinite(dealerPrice) ||
+    !Number.isFinite(offerPrice) ||
+    dealerPrice <= 0
+  ){
+    return null;
+  }
+
+  return Math.round(
+    ((dealerPrice - offerPrice) / dealerPrice) * 100
+  );
+
+}
+
+
 function buildOffers(item){
 
   const offers = [];
-
 
   [
     "",
@@ -963,12 +1016,8 @@ function buildOffers(item){
     "_4"
   ].forEach(s => {
 
-    const q =
-      item["Qty" + s];
-
-    const p =
-      item["OFFER RATE" + s];
-
+    const q = item["Qty" + s];
+    const p = item["OFFER RATE" + s];
 
     if(
       q !== null &&
@@ -981,13 +1030,13 @@ function buildOffers(item){
 
       offers.push({
         q:q,
-        p:p
+        p:p,
+        discount:getDiscountPercent(item["DP"], p)
       });
 
     }
 
   });
-
 
   return offers;
 
@@ -1419,6 +1468,12 @@ function renderItem(item){
 
             </div>
 
+            ${offer.discount === null ? "" : `
+              <div class="offer-discount">
+                ${offer.discount}% DISCOUNT
+              </div>
+            `}
+
           </div>
 
         `;
@@ -1662,6 +1717,12 @@ function searchByCategory(){
               <b>
                 ₹${rupee(offer.p)}
               </b>
+
+              ${offer.discount === null ? "" : `
+                <span class="cat-offer-discount">
+                  ${offer.discount}% OFF
+                </span>
+              `}
 
             </div>
 
